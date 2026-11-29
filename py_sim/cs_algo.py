@@ -3,6 +3,8 @@ import numpy as np
 C = 299792458.0
 DF = 1e6
 NFFT = 512
+MIN_DISTANCE = -2.0
+MIN_BIN = int(MIN_DISTANCE * 2 * NFFT * DF / C)
 D_GRID = np.arange(0, C / (2 * DF), 0.01)
 
 
@@ -32,16 +34,19 @@ def ifft_profile(H, window=False):
 
 
 def earliest_peak(profile, threshold):
-    g = np.argmax(profile)
-    for i in range(1, g):
-        if profile[i] > profile[i - 1] and profile[i] > profile[i + 1] and profile[i] >= threshold * profile[g]:
+    g = int(np.argmax(profile))
+    if g > NFFT // 2:
+        g -= NFFT
+    for i in range(MIN_BIN, g):
+        p = profile[i % NFFT]
+        if p > profile[(i - 1) % NFFT] and p > profile[(i + 1) % NFFT] and p >= threshold * profile[g % NFFT]:
             return i
     return g
 
 
 def interp_peak(profile, idx):
     early = profile[(idx - 1) % NFFT]
-    prompt = profile[idx]
+    prompt = profile[idx % NFFT]
     late = profile[(idx + 1) % NFFT]
     return idx + (late - early) / (4 * prompt - 2 * (early + late))
 
