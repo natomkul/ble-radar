@@ -8,8 +8,7 @@ Pomiar odległości przez BLE Channel Sounding na dwóch płytkach nRF54L15-DK (
 ## Wymagania
 
 - 2 x nRF54L15-DK
-- Docker (do budowania)
-- `nrfutil` z komendą `device` oraz SEGGER J-Link (do flashowania, na hoście)
+- Docker (do budowania i flashowania)
 - wyświetlacz NHD-1.69-160128UBC3 (SSD1333, I2C) podłączony do `central`:
 
 | Wyświetlacz | Pin płytki |
@@ -33,19 +32,19 @@ sudo ./docker/docker_build.sh peripheral
 sudo ./docker/docker_build.sh central
 ```
 
-## 3. Flashowanie (na hoście)
+## 3. Flashowanie
 
-Numery seryjne płytek:
-
-```bash
-nrfutil device list
-```
-
-Wgranie i restart:
+Płytki muszą być podpięte przez USB. Skrypt wgrywa `.hex` z `build_docker/` i resetuje płytkę:
 
 ```bash
-nrfutil device program --firmware build_docker/peripheral/peripheral/zephyr/zephyr.hex --serial-number <SN_PERIPHERAL>
-nrfutil device program --firmware build_docker/central/central/zephyr/zephyr.hex --serial-number <SN_CENTRAL>
-nrfutil device reset --serial-number <SN_PERIPHERAL>
-nrfutil device reset --serial-number <SN_CENTRAL>
+sudo ./docker/docker_flash.sh peripheral
+sudo ./docker/docker_flash.sh central
 ```
+
+Domyślne numery seryjne są wpisane w `docker/docker_flash.sh`. Inne płytki podaj jako drugi argument:
+
+```bash
+sudo ./docker/docker_flash.sh central <SN>
+```
+
+Kontener działa z `--privileged -v /dev:/dev`, żeby miał dostęp do J-Linka w płytce.
