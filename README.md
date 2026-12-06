@@ -48,3 +48,4 @@ sudo ./docker/docker_flash.sh central <SN>
 ```
 
 Kontener działa z `--privileged -v /dev:/dev`, żeby miał dostęp do J-Linka w płytce.
+
